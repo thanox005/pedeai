@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /painel.html
+Allow: /
+
+Sitemap: https://thanox005.github.io/pedeai/sitemap.xml

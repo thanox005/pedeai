@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel da loja · Pedeaí</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<style>
+  header.top{background:var(--ink);color:#fff}
+  header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+  header.top .logo{color:#fff}
+  .who{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  nav.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);background:var(--surface);overflow-x:auto}
+  nav.tabs .wrap{display:flex;gap:2px}
+  nav.tabs button{border:0;background:none;font:700 .95rem var(--body);color:var(--muted);padding:14px 16px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+  nav.tabs button[aria-selected="true"]{color:var(--primary);border-color:var(--brand)}
+  main{padding:20px 0 60px}
+  .auth{max-width:420px;margin:48px auto;display:grid;gap:14px}
+  .auth h1{font-size:1.8rem}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+  .stat b{display:block;font:800 1.7rem var(--display);font-variant-numeric:tabular-nums}
+  .stat span{color:var(--muted);font-size:.85rem}
+  .board{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;align-items:start}
+  .col h3{font-size:1rem;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+  .col .n{background:var(--line);border-radius:99px;padding:1px 9px;font-size:.8rem}
+  .ord{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--primary);border-radius:var(--r);padding:14px;margin-bottom:10px;display:grid;gap:8px}
+  .ord.novo{border-left-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 40%,transparent)}
+  .ord.rota{border-left-color:var(--warn)}.ord.ok{border-left-color:var(--ok)}
+  .ord .h{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+  .ord ul{margin:0;padding-left:18px;font-size:.92rem}
+  .ord .meta{font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
+  .acts{display:flex;gap:6px;flex-wrap:wrap}
+  .prow{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+  .prow:first-child{border-top:0}
+  .prow img{width:48px;height:48px;object-fit:cover;border-radius:8px;display:inline-block;vertical-align:middle;margin-right:10px}
+  .sw{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.9rem}
+  .sw input{width:20px;height:20px}
+  .qr{display:grid;gap:10px;justify-items:start}
+  .qr svg{width:200px;height:200px;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff}
+  .link{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .link input{flex:1;min-width:220px}
+  .demo-note{background:color-mix(in srgb,var(--brand) 35%,#fff);color:var(--ink);padding:9px 0;text-align:center;font-size:.9rem;font-weight:600}
+  @media print{body *{visibility:hidden}.printing,.printing *{visibility:visible}.printing{position:absolute;left:0;top:0;width:80mm;font:12px monospace}}
+</style>
+</head>
+<body>
+<div id="demo" class="demo-note hide">Modo demonstração: os dados ficam só neste navegador. <button class="btn btn-ghost btn-sm" id="reset" type="button">Reiniciar demonstração</button></div>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html" aria-label="Pedeaí"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffc531"/><path d="M9 12.5h14l-1.4 9.2a2 2 0 0 1-2 1.8h-7.2a2 2 0 0 1-2-1.8L9 12.5Z" fill="#25123f"/><path d="M12.5 12.5V11a3.5 3.5 0 0 1 7 0v1.5" fill="none" stroke="#25123f" stroke-width="2" stroke-linecap="round"/></svg>Pedeaí</a>
+  <div class="who hide" id="who"><span id="whoName" style="font-weight:700"></span><button class="btn btn-ghost btn-sm" id="out" type="button" style="color:#fff;border-color:rgba(255,255,255,.4)">Sair</button></div>
+</div></header>
+
+<!-- login -->
+<main class="wrap hide" id="vAuth">
+  <form class="auth card" id="fAuth" novalidate>
+    <h1>Entrar no painel</h1>
+    <p class="hint" id="authHint">Acompanhe pedidos e edite o cardápio da sua loja.</p>
+    <label class="f" for="a-mail">E-mail<input class="in" id="a-mail" type="email" autocomplete="email" required></label>
+    <label class="f" for="a-pass">Senha<input class="in" id="a-pass" type="password" autocomplete="current-password" minlength="8" required></label>
+    <p class="err" id="a-err" role="alert"></p>
+    <button class="btn btn-primary" id="a-go" type="submit">Entrar</button>
+    <button class="btn btn-ghost" id="a-switch" type="button">Criar conta grátis</button>
+    <button class="btn btn-brand hide" id="a-demo" type="button">Entrar na demonstração</button>
+  </form>
+</main>
+
+<!-- primeira loja -->
+<main class="wrap hide" id="vSetup">
+  <form class="auth card" id="fSetup" novalidate style="max-width:520px">
+    <h1>Vamos criar sua loja</h1>
+    <p class="hint">Leva 1 minuto. Você pode mudar tudo depois.</p>
+    <label class="f" for="s-nome">Nome da loja<input class="in" id="s-nome" required maxlength="60"></label>
+    <label class="f" for="s-slug">Endereço do cardápio<input class="in" id="s-slug" required maxlength="40"><span class="hint" id="s-prev"></span></label>
+    <label class="f" for="s-tel">WhatsApp que recebe os pedidos<input class="in" id="s-tel" type="tel" inputmode="tel" placeholder="77 9 9999-9999" required></label>
+    <p class="err" id="s-err" role="alert"></p>
+    <button class="btn btn-primary" type="submit">Criar minha loja</button>
+  </form>
+</main>
+
+<!-- painel -->
+<div id="vApp" class="hide">
+  <nav class="tabs" role="tablist" aria-label="Painel"><div class="wrap">
+    <button role="tab" aria-selected="true" data-t="tPed">Pedidos <span class="pill pill-bad hide" id="badge">0</span></button>
+    <button role="tab" aria-selected="false" data-t="tCar">Cardápio</button>
+    <button role="tab" aria-selected="false" data-t="tLoja">Minha loja</button>
+  </div></nav>
+  <main class="wrap">
+    <section id="tPed">
+      <div class="stats">
+        <div class="stat"><span>Pedidos hoje</span><b id="sN">0</b></div>
+        <div class="stat"><span>Vendido hoje</span><b id="sV">R$ 0</b></div>
+        <div class="stat"><span>Ticket médio</span><b id="sT">—</b></div>
+        <div class="stat"><span>Loja</span><label class="sw" style="display:flex;margin-top:8px"><input type="checkbox" id="openSw"> <span id="openTxt">Aberta</span></label></div>
+      </div>
+      <div class="board" id="board" aria-live="polite"></div>
+    </section>
+
+    <section id="tCar" class="hide">
+      <form class="card" id="fProd" novalidate style="margin-bottom:16px">
+        <h2 id="pTitle" style="font-size:1.2rem;margin-bottom:12px">Novo item</h2>
+        <div class="grid2">
+          <label class="f" for="p-cat">Categoria<input class="in" id="p-cat" list="cats" required maxlength="40" placeholder="Ex.: Lanches"><datalist id="cats"></datalist></label>
+          <label class="f" for="p-nome">Nome<input class="in" id="p-nome" required maxlength="80"></label>
+          <label class="f" for="p-pr">Preço (R$)<input class="in" id="p-pr" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+          <label class="f" for="p-img">Foto (opcional)<input class="in" id="p-img" type="file" accept="image/*"></label>
+          <label class="f span" for="p-desc">Descrição<input class="in" id="p-desc" maxlength="200" placeholder="Ingredientes, tamanho, o que acompanha"></label>
+        </div>
+        <p class="err" id="p-err" role="alert"></p>
+        <div class="acts"><button class="btn btn-primary" type="submit" id="p-go">Adicionar ao cardápio</button><button class="btn btn-ghost hide" type="button" id="p-cancel">Cancelar edição</button></div>
+      </form>
+      <div class="card" id="pList"></div>
+    </section>
+
+    <section id="tLoja" class="hide">
+      <div class="card" style="margin-bottom:16px">
+        <h2 style="font-size:1.2rem;margin-bottom:6px">Link e QR code do cardápio</h2>
+        <p class="hint" style="margin-bottom:12px">Coloque no Instagram, no status do WhatsApp e imprima o QR code para o balcão.</p>
+        <div class="qr"><div id="qr"></div>
+          <div class="link"><input class="in" id="lnk" readonly aria-label="Link do cardápio"><button class="btn btn-primary btn-sm" id="copy" type="button">Copiar link</button><a class="btn btn-ghost btn-sm" id="see" target="_blank" rel="noopener">Ver cardápio</a></div></div>
+      </div>
+      <form class="card" id="fLoja" novalidate>
+        <h2 style="font-size:1.2rem;margin-bottom:12px">Dados da loja</h2>
+        <div class="grid2">
+          <label class="f" for="l-nome">Nome<input class="in" id="l-nome" maxlength="60" required></label>
+          <label class="f" for="l-tel">WhatsApp dos pedidos<input class="in" id="l-tel" type="tel" inputmode="tel"></label>
+          <label class="f" for="l-fee">Taxa de entrega (R$)<input class="in" id="l-fee" type="number" min="0" step="0.5" inputmode="decimal"></label>
+          <label class="f" for="l-min">Pedido mínimo (R$)<input class="in" id="l-min" type="number" min="0" step="1" inputmode="decimal"></label>
+          <label class="f" for="l-color">Cor da sua loja<input class="in" id="l-color" type="color" style="padding:4px"></label>
+          <label class="f span" for="l-notice">Aviso no topo (horário, regiões atendidas)<input class="in" id="l-notice" maxlength="200"></label>
+        </div>
+        <p class="err" id="l-err" role="alert"></p>
+        <button class="btn btn-primary" type="submit">Salvar alterações</button>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/painel.js"></script>
+</body>
+</html>
