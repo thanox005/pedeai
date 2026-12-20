@@ -144,6 +144,7 @@
     };
     return {
       mode: 'live',
+      _sb: sb,
       async getStore(slug) {
         const { data: store } = await sb.from('stores').select('id,slug,name,whatsapp,fee,min_order,open,color,notice').eq('slug', slug).maybeSingle();
         if (!store) return null;
@@ -205,5 +206,6 @@
     };
   }
 
-  window.PedeAi = { U, api: live ? liveApi() : demoApi() };
+  const api = live ? liveApi() : demoApi();
+  window.PedeAi = { U, api, sb: api._sb || null };
 })();

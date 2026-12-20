@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Administração · Pedeaí</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<style>
+  /* layout: faixa escura no topo, abas, cartões de resumo antes do detalhe, tabela densa de lojas */
+  header.top{background:var(--ink);color:#fff}
+  header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px;max-width:1240px}
+  header.top .logo{color:#fff}
+  header.top .tag{background:var(--brand);color:var(--ink);font-weight:800;font-size:.72rem;border-radius:6px;padding:2px 8px;margin-left:8px;letter-spacing:.06em}
+  .who{display:flex;gap:10px;align-items:center;font-size:.88rem}
+  .who .pill{background:#fff;color:#0b5a3f}
+  .who .btn-ghost{color:#fff;border-color:rgba(255,255,255,.4)}
+  .shell{max-width:1240px;margin:0 auto;padding:0 20px}
+  nav.tabs{background:var(--surface);border-bottom:1px solid var(--line);overflow-x:auto}
+  nav.tabs .shell{display:flex;gap:2px}
+  nav.tabs button{border:0;background:none;font:700 .95rem var(--body);color:var(--muted);padding:14px 16px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+  nav.tabs button[aria-selected="true"]{color:var(--primary);border-color:var(--brand)}
+  main{padding:22px 0 70px}
+  .box{max-width:440px;margin:56px auto;display:grid;gap:14px}
+  .box h1{font-size:1.7rem}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+  .kpi span{display:block;color:var(--muted);font-size:.82rem;font-weight:500}
+  .kpi b{display:block;font:800 1.65rem var(--display);font-variant-numeric:tabular-nums;margin-top:2px}
+  .kpi small{color:var(--muted);font-size:.78rem}
+  .kpi.warn b{color:var(--warn)} .kpi.bad b{color:var(--bad)}
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:18px}
+  .card h2{font-size:1.05rem;margin-bottom:10px}
+  svg.chart{width:100%;height:auto;display:block}
+  svg.chart text{fill:var(--muted);font:11px var(--body)}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .tools .in{width:auto;min-width:180px;min-height:40px;padding:8px 10px}
+  .tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+  table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:900px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--bg);position:sticky;top:0;white-space:nowrap}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tbody tr{cursor:pointer} tbody tr:hover{background:color-mix(in srgb,var(--primary) 5%,transparent)}
+  tbody tr:focus-visible{outline-offset:-3px}
+  .flags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+  .muted{color:var(--muted)}
+  dialog{border:0;border-radius:18px;padding:0;width:min(640px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--surface);color:var(--text)}
+  dialog::backdrop{background:rgba(37,18,63,.55)}
+  .dlg{padding:22px;display:grid;gap:14px}
+  .dlg h2{font-size:1.35rem}
+  .rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+  .rows div{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:.88rem;overflow-wrap:anywhere}
+  .rows small{display:block;color:var(--muted);font-size:.74rem}
+  .hist{display:grid;gap:8px;font-size:.86rem;max-height:200px;overflow:auto}
+  .hist div{border-left:3px solid var(--line);padding-left:10px}
+  .secure{display:grid;gap:8px}
+  .secure li{display:flex;gap:10px;align-items:flex-start}
+  .secure ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .qrbox{display:grid;gap:10px;justify-items:center}
+  .qrbox img{width:200px;height:200px;background:#fff;border-radius:12px;padding:8px;border:1px solid var(--line)}
+  code.secret{font:600 .95rem ui-monospace,Menlo,monospace;background:var(--bg);padding:6px 10px;border-radius:8px;overflow-wrap:anywhere;user-select:all}
+  .ok{color:var(--ok);font-weight:800}.no{color:var(--bad);font-weight:800}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html" aria-label="Pedeaí"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffc531"/><path d="M9 12.5h14l-1.4 9.2a2 2 0 0 1-2 1.8h-7.2a2 2 0 0 1-2-1.8L9 12.5Z" fill="#25123f"/><path d="M12.5 12.5V11a3.5 3.5 0 0 1 7 0v1.5" fill="none" stroke="#25123f" stroke-width="2" stroke-linecap="round"/></svg>Pedeaí<span class="tag">ADMIN</span></a>
+  <div class="who hide" id="who"><span id="whoMail"></span><span class="pill pill-ok">2 etapas ativa</span><button class="btn btn-ghost btn-sm" id="out" type="button">Sair</button></div>
+</div></header>
+
+<main class="shell" id="vMsg"><div class="box card"><h1 id="msgT">Carregando</h1><p id="msgP" class="muted"></p></div></main>
+
+<main class="shell hide" id="vLogin">
+  <form class="box card" id="fLogin" novalidate>
+    <h1>Administração</h1>
+    <p class="muted">Acesso restrito. É necessário senha e código do autenticador.</p>
+    <label class="f" for="l-mail">E-mail<input class="in" id="l-mail" type="email" autocomplete="username" required></label>
+    <label class="f" for="l-pass">Senha<input class="in" id="l-pass" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="l-err" role="alert"></p>
+    <button class="btn btn-primary" type="submit" id="l-go">Entrar</button>
+  </form>
+</main>
+
+<main class="shell hide" id="vEnroll">
+  <form class="box card" id="fEnroll" novalidate>
+    <h1>Ative a verificação em 2 etapas</h1>
+    <p class="muted">Obrigatória para administradores. Abra um app autenticador (Google Authenticator, Microsoft Authenticator, Authy), escaneie o QR code e digite o código de 6 dígitos.</p>
+    <div class="qrbox"><img id="qrImg" alt="QR code para o app autenticador"><span class="hint">Sem câmera? Digite esta chave no app:</span><code class="secret" id="qrSecret"></code></div>
+    <label class="f" for="e-code">Código de 6 dígitos<input class="in" id="e-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></label>
+    <p class="err" id="e-err" role="alert"></p>
+    <button class="btn btn-primary" type="submit">Ativar e entrar</button>
+  </form>
+</main>
+
+<main class="shell hide" id="vChallenge">
+  <form class="box card" id="fChallenge" novalidate>
+    <h1>Código do autenticador</h1>
+    <p class="muted">Digite o código de 6 dígitos que aparece no seu app.</p>
+    <label class="f" for="c-code">Código<input class="in" id="c-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></label>
+    <p class="err" id="c-err" role="alert"></p>
+    <button class="btn btn-primary" type="submit">Verificar</button>
+    <button class="btn btn-ghost" type="button" id="c-out">Sair</button>
+  </form>
+</main>
+
+<div id="vApp" class="hide">
+  <nav class="tabs" aria-label="Seções"><div class="shell" role="tablist">
+    <button role="tab" aria-selected="true" data-t="tVis">Visão geral</button>
+    <button role="tab" aria-selected="false" data-t="tLojas">Lojas</button>
+    <button role="tab" aria-selected="false" data-t="tSeg">Segurança</button>
+    <button role="tab" aria-selected="false" data-t="tLog">Registro</button>
+  </div></nav>
+  <main class="shell">
+    <h1 class="sr">Painel de administração</h1>
+    <section id="tVis">
+      <div class="kpis" id="kpis"></div>
+      <div class="two">
+        <div class="card"><h2>Vendas por dia (R$), últimos 30 dias</h2><div id="chV"></div></div>
+        <div class="card"><h2>Pedidos por dia, últimos 30 dias</h2><div id="chP"></div></div>
+      </div>
+      <div class="card"><h2>Lojas que mais venderam em 30 dias</h2><div id="top"></div></div>
+    </section>
+
+    <section id="tLojas" class="hide">
+      <div class="tools">
+        <input class="in" id="q" type="search" placeholder="Buscar loja, e-mail ou WhatsApp" aria-label="Buscar">
+        <select class="in" id="fPlano" aria-label="Filtrar por plano"><option value="">Todos os planos</option><option value="trial">Em teste</option><option value="basic">Ativos</option><option value="pro">Pro</option><option value="suspended">Suspensos</option></select>
+        <label style="display:flex;gap:6px;align-items:center;font-weight:600;font-size:.88rem"><input type="checkbox" id="fAtencao"> Só os que pedem atenção</label>
+        <span style="flex:1"></span>
+        <span class="muted" id="count"></span>
+        <button class="btn btn-ghost btn-sm" id="csv" type="button">Exportar CSV</button>
+        <button class="btn btn-ghost btn-sm" id="reload" type="button">Atualizar</button>
+      </div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Loja</th><th>Plano</th><th>Teste</th><th>Dono</th><th>Último acesso</th><th class="n">Itens</th><th class="n">Pedidos 30d</th><th class="n">Vendas 30d</th><th>Último pedido</th></tr></thead>
+        <tbody id="rows"></tbody></table></div>
+    </section>
+
+    <section id="tSeg" class="hide"><div id="seg"></div></section>
+    <section id="tLog" class="hide"><div class="tablewrap"><table><thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Loja</th><th>Detalhe</th></tr></thead><tbody id="logRows"></tbody></table></div></section>
+  </main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dName">
+  <div class="dlg">
+    <div class="tools" style="margin:0;justify-content:space-between"><h2 id="dName"></h2><button class="btn btn-ghost btn-sm" id="dClose" type="button">Fechar</button></div>
+    <div class="rows" id="dInfo"></div>
+    <div class="tools" style="margin:0" id="dLinks"></div>
+    <form id="fPlan" class="grid2" novalidate>
+      <label class="f" for="d-plan">Plano<select class="in" id="d-plan"><option value="trial">Em teste</option><option value="basic">Ativo</option><option value="pro">Pro</option><option value="suspended">Suspenso (sai do ar)</option></select></label>
+      <label class="f" for="d-ext">Estender o teste<select class="in" id="d-ext"><option value="0">Não</option><option value="7">+ 7 dias</option><option value="14">+ 14 dias</option><option value="30">+ 30 dias</option></select></label>
+      <label class="f span" for="d-nota">Motivo ou observação (fica no registro)<input class="in" id="d-nota" maxlength="300" placeholder="Ex.: pagou via Pix em 20/12"></label>
+      <p class="err span" id="d-err" role="alert"></p>
+      <button class="btn btn-primary span" type="submit" id="d-save">Salvar alteração</button>
+    </form>
+    <form id="fNota" class="tools" style="margin:0" novalidate>
+      <input class="in" id="n-txt" maxlength="500" style="flex:1;min-width:200px" placeholder="Nota interna sobre esta loja" aria-label="Nota interna">
+      <button class="btn btn-ghost btn-sm" type="submit">Adicionar nota</button>
+    </form>
+    <div><b>Histórico</b><div class="hist" id="dHist"></div></div>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
