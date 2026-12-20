@@ -9,5 +9,5 @@ window.PEDEAI_CONFIG = {
   /* Endereço público do site, usado no link da loja e no QR code. Vazio = origem atual. */
   siteUrl: "https://thanox005.github.io/pedeai",
   /* WhatsApp comercial do Pedeaí (com DDD, só números). */
-  salesWhatsapp: ""
+  salesWhatsapp: "5577981396292"
 };
